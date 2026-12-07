@@ -178,3 +178,5 @@ aside{position:sticky;top:96px;display:grid;gap:18px}
 .byline{color:#aab3bd;font-size:.9rem;margin:18px 0 0}
 .hero h1:has(+.lead+.byline){max-width:24ch}
 .prose .media-grid{margin:24px 0}
+
+.post-date{font-size:.85rem;color:var(--ink2);margin:0 0 6px}

@@ -7,6 +7,7 @@ import { services } from './src/services.mjs';
 import { areas } from './src/areas.mjs';
 import { faqs } from './src/faqs.mjs';
 import { guides } from './src/guides.mjs';
+import { posts } from './src/posts.mjs';
 import { combos } from './src/combos.mjs';
 import { jobs } from './src/jobs.mjs';
 
@@ -77,7 +78,7 @@ const logoHtml = site.logo
   : `<span class="wordmark"><span class="mark">${icons.drop}</span><span><strong>Sewer Surgeon</strong><small>Drainage &amp; Plumbing</small></span></span>`;
 
 const nav = [
-  ['/services/', 'Services'], ['/areas/', 'Areas'], ['/reviews/', 'Reviews'], ...(site.videos.length || site.photos.length ? [['/gallery/', 'Gallery']] : []), ['/about/', 'About'], ['/faqs/', 'FAQs'], ['/contact/', 'Contact'],
+  ['/services/', 'Services'], ['/areas/', 'Areas'], ['/reviews/', 'Reviews'], ...(site.videos.length || site.photos.length ? [['/gallery/', 'Gallery']] : []), ['/about/', 'About'], ['/blog/', 'Blog'], ['/faqs/', 'FAQs'], ['/contact/', 'Contact'],
 ];
 
 const header = (path) => `
@@ -101,7 +102,7 @@ const footer = () => `
     <div><h2>Services</h2><ul>${services.map((s) => `<li><a href="/services/${s.slug}/">${esc(s.name)}</a></li>`).join('')}</ul></div>
     <div><h2>Areas we cover</h2><ul>${areas.map((a) => `<li><a href="/areas/${a.slug}/">${esc(a.name)}</a></li>`).join('')}</ul></div>
     <div><h2>Company</h2><ul>
-      <li><a href="/about/">About us</a></li><li><a href="/reviews/">Reviews</a></li>${site.videos.length || site.photos.length ? '<li><a href="/gallery/">Gallery</a></li>' : ''}<li><a href="/guides/">Drain advice</a></li>${jobs.length ? '<li><a href="/recent-work/">Recent work</a></li>' : ''}<li><a href="/faqs/">FAQs</a></li><li><a href="/contact/">Contact</a></li><li><a href="/privacy/">Privacy</a></li>
+      <li><a href="/about/">About us</a></li><li><a href="/reviews/">Reviews</a></li>${site.videos.length || site.photos.length ? '<li><a href="/gallery/">Gallery</a></li>' : ''}<li><a href="/guides/">Drain advice</a></li><li><a href="/blog/">Blog</a></li>${jobs.length ? '<li><a href="/recent-work/">Recent work</a></li>' : ''}<li><a href="/faqs/">FAQs</a></li><li><a href="/contact/">Contact</a></li><li><a href="/privacy/">Privacy</a></li>
       <li><a href="${site.facebook}" rel="noopener">Facebook</a></li><li><a href="${site.instagram}" rel="noopener">Instagram</a></li>
     </ul></div>
   </div>
@@ -176,6 +177,10 @@ const jobsFor = (match, heading) => {
   const list = jobs.filter(match).slice(0, 4);
   return list.length ? `<h2>${heading}</h2><ul class="link-list">${list.map((j) => `<li><a href="/recent-work/${j.slug}/"><strong>${esc(j.title)}</strong></a> ${esc(j.place || area(j.area)?.name || '')}, ${fmtDate(j.date)}</li>`).join('')}</ul>` : '';
 };
+const blogSorted = [...posts].sort((a, b) => b.published.localeCompare(a.published));
+const postCards = (list) => `<ul class="cards">${list.map((b) => `<li><a class="card" href="/blog/${b.slug}/"><h3>${esc(b.name)}</h3><p>${esc(b.intro)}</p><span class="more">Read the post</span></a></li>`).join('')}</ul>`;
+// Guides and blog posts together, for "Advice" links on service pages.
+const advice = [...guides.map((g) => ({ ...g, url: `/guides/${g.slug}/` })), ...posts.map((b) => ({ ...b, url: `/blog/${b.slug}/` }))];
 const guideCards = (list) => `<ul class="cards">${list.map((g) => `<li><a class="card" href="/guides/${g.slug}/"><h3>${esc(g.name)}</h3><p>${esc(g.intro)}</p><span class="more">Read the guide</span></a></li>`).join('')}</ul>`;
 
 /* ---------- page writer ---------- */
@@ -291,6 +296,12 @@ ${hero({
   ${guideCards(guides.slice(0, 3))}
   <p style="margin-top:22px"><a class="text-link" href="/guides/">All guides</a></p>
 </div></section>
+<section class="wrap section">
+  <h2>From the blog</h2>
+  <p class="section-lead">Practical posts from the van: what to do, what to avoid and when to call.</p>
+  ${postCards(blogSorted.slice(0, 3))}
+  <p style="margin-top:22px"><a class="text-link" href="/blog/">All blog posts</a></p>
+</section>
 ${ctaBand()}`,
 });
 
@@ -331,7 +342,7 @@ ${hero({ h1: esc(s.h1), lead: esc(s.intro) })}
   <aside>
     <div class="aside-box call-box"><h2>Speak to an engineer</h2><p>Available 24/7. Fixed price before we start.</p><a class="btn btn-primary" href="${tel}">${icons.phone}<span>${site.phoneDisplay}</span></a><a class="btn btn-outline" href="/contact/">Request a quote</a></div>
     <div class="aside-box"><h2>Related services</h2><ul>${s.related.map((r) => `<li><a href="/services/${r}/">${esc(svc(r).name)}</a></li>`).join('')}</ul><p><a class="text-link" href="/services/">All services</a></p></div>
-    ${guides.filter((g) => g.related.includes(s.slug)).length ? `<div class="aside-box"><h2>Advice</h2><ul>${guides.filter((g) => g.related.includes(s.slug)).map((g) => `<li><a href="/guides/${g.slug}/">${esc(g.name)}</a></li>`).join('')}</ul></div>` : ''}
+    ${advice.filter((g) => g.related.includes(s.slug)).length ? `<div class="aside-box"><h2>Advice</h2><ul>${advice.filter((g) => g.related.includes(s.slug)).map((g) => `<li><a href="${g.url}">${esc(g.name)}</a></li>`).join('')}</ul></div>` : ''}
   </aside>
 </div>
 ${ctaBand()}`,
@@ -639,6 +650,50 @@ ${ctaBand()}`,
 ${ctaBand()}`,
     });
   }
+}
+
+// Blog
+const blogCrumb = { name: 'Blog', path: '/blog/' };
+page({
+  path: '/blog/', priority: 0.6,
+  title: 'Drainage Blog | Tips From Dorset Drain Engineers', fullTitle: true,
+  desc: 'The Sewer Surgeon blog: practical drainage and plumbing tips from working engineers in Dorset. Blocked toilets, flooding drains, wipes, extensions and more.',
+  crumbs: [home, blogCrumb],
+  ld: [{ '@type': 'Blog', '@id': abs('/blog/') + '#blog', name: `${site.name} blog`, url: abs('/blog/'), publisher: { '@id': businessId }, blogPost: blogSorted.map((b) => ({ '@type': 'BlogPosting', headline: b.name, url: abs(`/blog/${b.slug}/`), datePublished: b.published })) }],
+  body: `
+${hero({ h1: 'The Sewer Surgeon blog', lead: 'Practical drainage and plumbing advice from engineers who clear drains across Dorset every day.' })}
+<section class="wrap section">
+  <ul class="cards">${blogSorted.map((b) => `<li><a class="card" href="/blog/${b.slug}/"><h3>${esc(b.name)}</h3><p class="post-date">${fmtDate(b.published)}</p><p>${esc(b.intro)}</p><span class="more">Read the post</span></a></li>`).join('')}</ul>
+</section>
+<section class="band"><div class="wrap section">
+  <h2>Drain advice guides</h2>
+  <p class="section-lead">Longer answers to the questions we are asked most.</p>
+  ${guideCards(guides)}
+</div></section>
+${ctaBand()}`,
+});
+for (const b of posts) {
+  const path = `/blog/${b.slug}/`;
+  const others = blogSorted.filter((o) => o.slug !== b.slug);
+  page({
+    path, priority: 0.6, title: b.title, desc: b.desc, crumbs: [home, blogCrumb, { name: b.name, path }],
+    ld: [{ '@type': 'BlogPosting', headline: b.name, description: b.desc, datePublished: b.published, dateModified: b.updated || b.published, mainEntityOfPage: abs(path), isPartOf: { '@id': abs('/blog/') + '#blog' }, ...(site.logo ? { image: abs(site.logo) } : {}), author: { '@id': businessId }, publisher: { '@id': businessId } }],
+    body: `
+<section class="hero"><div class="wrap"><h1>${esc(b.name)}</h1><p class="lead">${esc(b.intro)}</p><p class="byline">By the ${esc(site.name)} team · ${fmtDate(b.updated || b.published)}</p></div></section>
+<div class="wrap section with-aside">
+  <article class="prose">
+    ${sectionsHtml(b.body)}
+    <h2>Related services</h2>
+    <ul class="link-list">${b.related.map((r) => `<li><a href="/services/${r}/"><strong>${esc(svc(r).name)}</strong></a> ${esc(svc(r).short)}</li>`).join('')}</ul>
+  </article>
+  <aside>
+    <div class="aside-box call-box"><h2>Need a hand?</h2><p>Available 24/7. Fixed price before we start.</p><a class="btn btn-primary" href="${tel}">${icons.phone}<span>${site.phoneDisplay}</span></a><a class="btn btn-outline" href="/contact/">Request a quote</a></div>
+    <div class="aside-box"><h2>More from the blog</h2><ul>${others.map((o) => `<li><a href="/blog/${o.slug}/">${esc(o.name)}</a></li>`).join('')}</ul></div>
+    <div class="aside-box"><h2>Advice guides</h2><ul>${guides.map((o) => `<li><a href="/guides/${o.slug}/">${esc(o.name)}</a></li>`).join('')}</ul></div>
+  </aside>
+</div>
+${ctaBand()}`,
+  });
 }
 
 // Old GoDaddy addresses. GitHub Pages has no server redirects, so each gets a small page that

@@ -12,6 +12,7 @@ Static, SEO-first rebuild of sewersurgeon.co.uk. No dependencies: Node 18+ only.
 - `src/faqs.mjs`      FAQ page content
 - `src/styles.css`    all styling (inlined into every page at build)
 - `src/guides.mjs`, `src/combos.mjs`, `src/jobs.mjs`  advice guides, town + service pages, recent work
+- `src/posts.mjs`     blog posts (`/blog/`); add new ones at the top with a `published` date
 - `public/`           copied as-is: favicon, logo, videos, `CNAME` (custom domain), `.nojekyll`
 - `.github/workflows/deploy.yml`  builds and publishes to GitHub Pages on every push to `main`
 
